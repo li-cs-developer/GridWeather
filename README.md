@@ -96,17 +96,17 @@ GridWeather follows the **ELT pattern**: raw data lands first, transformation ha
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                      Open-Meteo API                          │
-│         archive-api.open-meteo.com/v1/archive               │
+│         archive-api.open-meteo.com/v1/archive                │
 └──────────────────────┬───────────────────────────────────────┘
                        │  HTTPS/JSON (no auth)
                        ▼
-        ┌───────────────────────────┐
-        │  ingest_weather.py        │  Python 3.12, ibm_db
-        │  ─────────────────        │
-        │  - 30-day rolling window  │
-        │  - row_exists() idempotency│
-        │  - insert_row() + commit  │
-        └─────────────┬─────────────┘
+        ┌─────────────────────────────┐
+        │  ingest_weather.py          │  Python 3.12, ibm_db
+        │  ─────────────────          │
+        │  - 30-day rolling window    │
+        │  - row_exists() idempotency │
+        │  - insert_row() + commit    │
+        └─────────────┬───────────────┘
                       │
    ┌──────────────────┴──────────────────┐
    │                                     │
