@@ -1,0 +1,12 @@
+gridweather:
+  target: dev
+  outputs:
+    dev:
+      type: db2
+      host: "{{ env_var('DB2_HOST', 'db2') }}"
+      port: "{{ env_var('DB2_PORT', '50000') | int }}"
+      database: "{{ env_var('DB2_DATABASE', 'GWDB') }}"
+      schema: STAGING
+      username: "{{ env_var('DB2_USER', 'db2inst1') }}"
+      password: "{{ env_var('DB2_PASSWORD') }}"
+      threads: 1

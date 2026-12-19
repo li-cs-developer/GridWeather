@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_weather
+    description: "Deduplicated daily weather records with derived heating degree days."
+    columns:
+      - name: record_date
+        description: "Calendar date of the weather observation."
+        tests:
+          - not_null
+          - unique
+      - name: heating_degree_days
+        description: "Degrees below 18C base, floored at 0."
+        tests:
+          - not_null
+
+  - name: stg_logs
+    description: "Deduplicated daily energy/commute logs with extreme-commute flag."
+    columns:
+      - name: log_date
+        description: "Calendar date of the log entry."
+        tests:
+          - not_null
+          - unique
+      - name: commute_minutes
+        description: "Daily commute duration in minutes."
+        tests:
+          - not_null
+
+  - name: fct_daily_impact
+    description: "Daily fact joining weather and energy/commute logs."
+    columns:
+      - name: date_key
+        description: "Primary key — date of the joined record."
+        tests:
+          - not_null
+          - unique
+      - name: weather_category
+        description: "Derived weather bucket ('Snow' or 'Clear')."
+        tests:
+          - accepted_values:
+              arguments: 
+                  values: ['Snow', 'Clear']

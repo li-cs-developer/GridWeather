@@ -1,0 +1,31 @@
+# Secrets
+.env
+
+# Airflow
+logs/
+plugins/
+config/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/.user.yml
+
+# Data (Phase 2+)
+data/*.xlsx
+!data/.gitkeep
+
+# Docker
+*.pid
+
+# IDE
+.vscode/
+.idea/
+*.swp

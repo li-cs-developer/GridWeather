@@ -1,0 +1,30 @@
+FROM apache/airflow:2.10.5-python3.12
+
+USER root
+
+# System deps for ibm_db compilation
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libaio1 \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+
+# Airflow-side packages (unchanged from Phase 1)
+RUN pip install --no-cache-dir \
+    apache-airflow==2.10.5 \
+    ibm_db \
+    pandas \
+    openpyxl
+
+# ============================================
+# Isolated dbt virtualenv
+# Avoids dbt-core / Airflow dependency conflicts.
+# dbt is invoked via /home/airflow/dbt_venv/bin/dbt
+# ============================================
+RUN python -m virtualenv /home/airflow/dbt_venv && \
+    /home/airflow/dbt_venv/bin/pip install --no-cache-dir --upgrade pip && \
+    /home/airflow/dbt_venv/bin/pip install --no-cache-dir \
+        "dbt-core~=1.11.0" \
+        "ibm-dbt-db2" \
+        "ibm_db==3.2.8"
