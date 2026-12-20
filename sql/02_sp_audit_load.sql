@@ -4,6 +4,8 @@
 --
 -- Run against the GWDB database.
 -- Requires Phase 1 schemas/tables to exist.
+-- Requires Phase 6 (03_triggers.sql) to have
+-- added the `source` column to RAW.PIPELINE_AUDIT.
 --
 -- Terminator is @ (use: db2 -td@ -f ...)
 -- ============================================
@@ -23,8 +25,10 @@ DROP PROCEDURE RAW.SP_PROCESS_RAW_WEATHER@
 --   2. Count the surviving rows.
 --   3. Insert a summary row into RAW.PIPELINE_AUDIT
 --      with table_name = 'RAW.WEATHER_DAILY', the
---      rows_processed count, and status = 'SUCCESS'.
---   4. On any error, log status = 'FAILURE' and
+--      rows_processed count, status = 'SUCCESS', and
+--      source = 'SP_PROCESS_RAW_WEATHER'.
+--   4. On any error, log status = 'FAILURE' with
+--      source = 'SP_PROCESS_RAW_WEATHER' and
 --      re-raise the condition so the caller sees it.
 --
 -- Idempotent: safe to call repeatedly. Second call
@@ -65,9 +69,9 @@ BEGIN
                     || ' SQLSTATE=' || v_sqlstate;
 
         INSERT INTO RAW.PIPELINE_AUDIT
-            (table_name, rows_processed, status)
+            (table_name, rows_processed, status, source)
         VALUES
-            ('RAW.WEATHER_DAILY', -1, 'FAILURE');
+            ('RAW.WEATHER_DAILY', -1, 'FAILURE', 'SP_PROCESS_RAW_WEATHER');
 
         -- Re-raise the condition so the caller / Airflow sees the failure
         SIGNAL SQLSTATE '75000' SET MESSAGE_TEXT = v_msg;
@@ -103,9 +107,9 @@ BEGIN
     -- Step 3: Audit log (success path)
     -- ----------------------------------------
     INSERT INTO RAW.PIPELINE_AUDIT
-        (table_name, rows_processed, status)
+        (table_name, rows_processed, status, source)
     VALUES
-        ('RAW.WEATHER_DAILY', v_rows_remaining, 'SUCCESS');
+        ('RAW.WEATHER_DAILY', v_rows_remaining, 'SUCCESS', 'SP_PROCESS_RAW_WEATHER');
 
     -- Note: COMMIT is not allowed inside a Db2 SQL PL
     -- routine. The caller is responsible for committing.
